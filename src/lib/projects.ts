@@ -1,9 +1,100 @@
 export type ProjectMedia = { type: 'image' | 'video'; src: string; label: string };
-export type Project = {slug: string;title: string;short: string;category: string;role: string;tech: string[];overview: string;contributions: string[];architecture: string[];architectureNote: string;issueTitle: string;issue: string;issueFoot: string;image: string;media: ProjectMedia[]};
+/** 기술 선정과 기각: 무엇을 골랐고, 무엇을 왜 버렸는지 */
+export type Decision = { topic: string; chosen: string; rejected: string; reason: string };
+export type Metric = { value: string; label: string };
+export type Project = {
+  slug: string; title: string; short: string; category: string; role: string; tech: string[];
+  overview: string; contributions: string[]; architecture: string[]; architectureNote: string;
+  issueTitle: string; issue: string; issueFoot: string; image: string; media: ProjectMedia[];
+  /** main: 위쪽 큰 카드, more: '그 밖의 프로젝트', archived: 목록에서 숨김(상세 주소는 유지) */
+  tier?: 'main' | 'more' | 'archived';
+  period?: string; repo?: string; metrics?: Metric[]; decisions?: Decision[];
+};
 
-/** Prototype copy derived from portfolio repository. Validate architecture and outcomes before publishing as confirmed facts. */
 export const projects: Project[] = [
-  
+  {
+    slug: 'issue-llm-eval',
+    title: '이슈 분류 LLM 평가 체계',
+    short: 'VS Code 공개 이슈로 시스템 프롬프트를 감이 아닌 근거로 고르는 LLM 서비스',
+    category: 'AI · 개인 프로젝트',
+    period: '2026.11 ~ 진행 중',
+    role: '데이터 수집·검수 · 프롬프트 설계 · 평가 체계 · FastAPI 서비스',
+    repo: 'https://github.com/CodeY0ung/development_department',
+    tech: ['Python', 'FastAPI', 'LLM 평가', '프롬프트 엔지니어링', 'SQLite', 'Docker'],
+    metrics: [
+      { value: '1,144건', label: 'VS Code 공개 이슈 수집' },
+      { value: '200건', label: '직접 검수한 정답셋 (5개 분류)' },
+      { value: '113개', label: '평가한 프롬프트 조합' },
+      { value: '4.42건/초', label: '동시 호출 32개 근처 처리량 정체' },
+    ],
+    overview:
+      '개발팀에 들어오는 이슈를 분류하고, 정보가 충분한지 점수를 매기고, OS·증상을 추출하는 LLM 서비스입니다. 프롬프트를 바꿀 때마다 결과가 좋아 보였지만 어떤 지시가 효과를 냈는지 설명할 수 없었기 때문에, 시스템 프롬프트를 감이 아닌 근거로 고르는 평가 체계를 먼저 만들었습니다.',
+    contributions: [
+      'microsoft/vscode 공개 이슈 1,144건 수집, 결함·개선 요청·성능·접근성·보안 5개 분류 200건의 정답셋 직접 검수',
+      '이슈 양식에 섞인 정답 누수 문구는 지우고 버전·OS·재현 단계 같은 본문의 사실은 보존',
+      '규칙 기반 시스템 프롬프트를 기법 조각으로 나눠 분류 32 · 점수 17 · 추출 64, 총 113개 조합 평가 후 상위 조합만 버전업',
+      '기법 없는 기준선 측정: 분류 정확도 33.0%, 점수 완전일치 29.0%, 추출 동시 정확도 62.5%',
+      '동시 호출 수별 처리량을 실측해 32개 근처에서 초당 4.42건으로 정체되는 병목 확인',
+    ],
+    architecture: ['이슈 수집·정제', '정답셋 검수', '프롬프트 조합 생성', 'LLM 호출 (FastAPI)', '자동 채점·비교'],
+    architectureNote:
+      '수집한 이슈에서 정답 누수 문구를 제거한 뒤 검증셋과 평가셋으로 나눕니다. 시스템 프롬프트를 기법 조각(few-shot, CoT, 루브릭 등)의 켜고 끄기로 조합해 같은 데이터에 돌리고, Python 채점기가 정확도·완전일치·추출 정확도를 계산해 조합끼리 비교합니다. 조합 평가 후 버전업 결과 수치는 실험이 끝나는 대로 추가합니다.',
+    issueTitle: 'few-shot 예시가 만든 과적합',
+    issue:
+      '검증셋 문항을 few-shot 예시로 그대로 쓰자 검증 점수만 오르고 평가셋에서는 오히려 떨어졌습니다. 예시가 정답을 알려 주는 셈이었기 때문에, few-shot 예시는 검증·평가셋과 별도로 작성하는 규칙으로 고정했습니다. 이후 규칙을 바꿀 때마다 라벨링 가이드와 대조해 다른 항목이 떨어지지 않았는지 회귀 확인합니다.',
+    issueFoot:
+      '품질과 비용을 같은 표에 놓고 고르는 것이 AI를 현업에 넣을 때 가장 먼저 필요한 판단이라고 생각합니다.',
+    decisions: [
+      { topic: '평가 방식', chosen: '모든 기법을 켜고 끄는 요인 설계', rejected: '버전을 하나씩 쌓는 방식', reason: '버전 간 효과가 섞여 어떤 기법이 효과를 냈는지 분리할 수 없음' },
+      { topic: '분류의 CoT', chosen: '압축한 CoT 하나만 비교', rejected: '전체 CoT', reason: '앞선 측정에서 정확도 1%p를 위해 출력 토큰을 약 6배 사용' },
+      { topic: '점수 척도', chosen: '0~2점', rejected: '0~5점', reason: '단계가 많을수록 같은 이슈의 점수가 흔들리고 검수 비용이 커짐' },
+      { topic: '분류 출력', chosen: '자연어 라벨 + 파싱', rejected: 'function calling', reason: '라벨 하나만 받는 작업이라 도구 강제는 비용만 늘림' },
+    ],
+    image: '',
+    media: [],
+    tier: 'main',
+  },
+  {
+    slug: 'insurance-rag',
+    title: '치아보험 약관 RAG',
+    short: '약관 294쪽에서 질문 250개의 근거 조항을 찾는 검색 대회',
+    category: 'AI · 하이미디어 FDE 과정 과제',
+    period: '2026.11 ~ 진행 중',
+    role: '파싱·청킹 · 하이브리드 검색 · 재정렬 · 채점기 구현',
+    repo: 'https://github.com/CodeY0ung/insurance-policy-rag',
+    tech: ['Python', 'RAG', 'Docling', 'ChromaDB', 'multilingual-e5-small', 'Qwen (양자화)'],
+    metrics: [
+      { value: '294쪽', label: '치아보험 약관' },
+      { value: '250개', label: '대회 질문 (지표 MRR@5)' },
+      { value: '11종', label: '비교한 PDF 파서' },
+      { value: '6GB', label: 'VRAM에 양자화 Qwen 상주' },
+    ],
+    overview:
+      '치아보험 약관 294쪽에서 질문 250개의 근거 조항을 찾는 검색 대회입니다(지표 MRR@5, 배포 기준점 0.5321). 점수를 올리기 전에 대회 채점 규칙을 재현한 채점기와 직접 검수한 자체 평가셋을 먼저 만들어, 대회 질문에 맞춘 하드코딩 없이 개선 근거를 확보했습니다.',
+    contributions: [
+      '파서 11종을 비교한 뒤 청킹하고 관·조항·특약 메타데이터 추출',
+      '임베딩 검색과 키워드 검색을 함께 돌려 RRF로 순위 결합, LLM으로 재정렬',
+      '대회 채점 규칙(NFKC 정규화, 글자 2-gram 겹침 0.7)을 재현한 채점기와 테스트 10개 작성',
+      '재정렬 LLM을 로컬에서 돌리기 위해 Qwen 양자화 모델을 6GB GPU의 VRAM에 상주시켜 동작 확인',
+    ],
+    architecture: ['PDF 파싱', '청킹·메타데이터', '임베딩 + 키워드 검색', 'RRF 결합', 'LLM 재정렬'],
+    architectureNote:
+      '약관을 파싱해 관·조항·특약 단위로 메타데이터를 붙인 청크를 만들고, multilingual-e5-small 임베딩 검색과 키워드 검색 결과를 RRF로 합친 뒤 LLM이 상위 후보를 다시 정렬합니다. 대회 종료 후 최종 MRR@5와 단계별 비교를 추가합니다.',
+    issueTitle: '약관 밖 질문을 걸러낼 수 없던 유사도',
+    issue:
+      '측정해 보니 약관 안 질문과 약관 밖 질문의 1위 유사도가 0.86~0.89와 0.83으로 거의 같았습니다. 유사도 기준값으로 걸러내는 방식은 맞지 않아 상위 k개를 가져오는 방식으로 바꿨습니다. 또 "사랑니 제외" 한 문장이 두 청크로 갈려 검색되지 않는 분할 실패를 찾아 청킹 기준에 반영했습니다.',
+    issueFoot:
+      '모델을 API로 부르기만 할 때는 보이지 않던 메모리 한계와 양자화의 의미를, 6GB VRAM에 직접 올려 보며 이해했습니다.',
+    decisions: [
+      { topic: '검색 기준', chosen: '상위 k개', rejected: '유사도 threshold', reason: '점수 차이가 작고 임베딩 모델마다 유사도 분포가 달라 고정 기준값이 맞지 않음' },
+      { topic: '순위 결합', chosen: 'RRF', rejected: '점수 가중합', reason: '임베딩 점수와 키워드 점수의 척도가 달라 순위만으로 합치는 편이 안정적' },
+      { topic: '재정렬 모델', chosen: '로컬 양자화 Qwen', rejected: '외부 API만 쓰는 방식 (보류)', reason: '약관과 질문을 외부로 보내지 않고 비용 없이 돌리기 위해 6GB VRAM에 맞는 양자화 모델 선택' },
+      { topic: '임베딩 모델', chosen: 'multilingual-e5-small', rejected: '—', reason: '한국어를 지원하고 CPU에서 외부 전송 없이 동작' },
+    ],
+    image: '',
+    media: [],
+    tier: 'main',
+  },
   {
     slug: "nongjangs",
     title: "농장스 주문 시스템",
@@ -68,65 +159,49 @@ export const projects: Project[] = [
         src: "/images/projects/nongjangs/screenshot3.png",
         label: "관리자 화면"
       }
-    ]
+    ],
+    tier: 'main',
+    period: '2024.05 ~ 2024.10',
+    decisions: [
+      { topic: '주문 데이터', chosen: '주문 시점의 상품 정보를 주문에 따로 저장', rejected: '상품 테이블만 참조', reason: '상품 정보가 바뀌어도 과거 주문은 당시 정보로 남아야 함' },
+      { topic: '장애 복구', chosen: '스왑 설정으로 메모리 부족 해소', rejected: '상위 인스턴스로 바로 변경 (보류)', reason: '초기 서비스 규모에서 비용을 늘리지 않고 복구' },
+    ],
   },
 
   {
-    "slug": "aurora",
-    "title": "Aurora",
-    "short": "무작위 유저와 음성 대화를 연결하는 모바일 앱",
-    "category": "개인 프로젝트",
-    "role": "모바일 앱 MVP 개발",
-    "tech": [
-      "Flutter",
-      "Spring Boot",
-      "MySQL"
+    slug: 'pawn-shop',
+    title: '전당포 관리 프로그램',
+    short: '실제 고객이 생겨 배포를 준비 중인 설치형 업무 프로그램',
+    category: '개인 프로젝트',
+    period: '2026 ~ 배포 준비 중',
+    role: '업무 규칙 정의 · 도메인 설계 · REST API · 테스트',
+    repo: 'https://github.com/CodeY0ung/pawn_shop',
+    tech: ['Spring Boot', 'Spring Data JPA', 'SQLite', 'JUnit5', 'Flutter Desktop'],
+    overview:
+      'Spring Boot REST API 설계와 TDD를 연습하려고 시작한 백엔드 프로젝트입니다. 실제로 쓰고 싶다는 고객이 생겨 배포를 준비하고 있으며, 고객의 요구사항 정의서가 확정되면 바이브 코딩으로 전환해 빠르게 완성하고 실제 서비스로 배포할 계획입니다.',
+    contributions: [
+      '업무 규칙 10개와 엔티티 12개를 코드보다 먼저 확정',
+      '이자 계산·납기일 정책을 JUnit5 테스트로 검증',
+      'Flutter Desktop + 로컬 Spring Boot API + SQLite 설치형 구조 설계',
     ],
-    "overview": "상대 조건을 선택하고 통화 대기, 통화, 후기, 재통화로 이어지는 사용자 경험을 설계한 앱입니다. 서비스의 전체 모바일 화면 흐름을 구현했습니다.",
-    "contributions": [
-      "조건·모드 선택 화면 및 통화 대기 UI",
-      "통화 화면, 후기 및 재통화 사용자 흐름",
-      "서비스 화면 구성 및 상태 전환 프로토타이핑"
+    architecture: ['Flutter Desktop', '로컬 Spring Boot API', 'SQLite'],
+    architectureNote:
+      '전당포 PC 한 대에 설치해 쓰는 구조입니다. 화면은 Flutter Desktop, 업무 로직은 로컬에서 도는 Spring Boot API, 데이터는 SQLite 파일에 저장합니다.',
+    issueTitle: '돈과 이력을 다루는 업무 규칙',
+    issue:
+      '이자·수납 금액은 1원의 오차도 허용되지 않고, 누가 언제 무엇을 바꿨는지 나중에 확인할 수 있어야 했습니다. 그래서 금액은 BigDecimal로 다루고, 수납·계약 변경은 지우지 않고 취소·정정 흔적으로 남기도록 설계했습니다.',
+    issueFoot: '고객의 요구사항 정의서가 확정되면 같은 테스트를 회귀 기준으로 삼아 기능을 확장할 계획입니다.',
+    decisions: [
+      { topic: '금액 타입', chosen: 'BigDecimal', rejected: 'double', reason: '이자·수납 금액에 부동소수점 오차가 생기면 안 됨' },
+      { topic: '입금 자동 매칭', chosen: '후보 판정과 확정을 분리', rejected: '금액만 같으면 자동 확정', reason: '같은 금액의 다른 입금이 잘못 연결될 수 있음' },
+      { topic: '변경 이력', chosen: '취소·정정 흔적 보존', rejected: '물리 삭제', reason: '나중에 누가 무엇을 바꿨는지 확인할 수 있어야 함' },
+      { topic: '연관관계', chosen: 'JPA @ManyToOne 단방향 기본', rejected: '처음부터 양방향', reason: '실제 조회 요구가 생길 때만 양방향 추가' },
     ],
-    "architecture": [
-      "Flutter",
-      "Spring Boot",
-      "MySQL"
-    ],
-    "architectureNote": "수정 예정.",
-    "issueTitle": "기술적 문제 해결 기록",
-    "issue": "실시간 통화 상태 관리나 네트워크 예외 처리의 실제 구현 내용을 확인한 뒤 기록할 예정입니다.",
-    "issueFoot": "수정 예정.",
-    "image": "/images/projects/aurora/thumbnail.jpg",
-    "media": [
-      {
-        "type": "image",
-        "src": "/images/projects/aurora/screenshot2.jpg",
-        "label": "홈"
-      },
-      {
-        "type": "image",
-        "src": "/images/projects/aurora/screenshot6.jpg",
-        "label": "통화 대기"
-      },
-      {
-        "type": "image",
-        "src": "/images/projects/aurora/screenshot8.jpg",
-        "label": "통화 화면"
-      },
-      {
-        "type": "image",
-        "src": "/images/projects/aurora/screenshot11.jpg",
-        "label": "후기 화면"
-      },
-      {
-        "type": "image",
-        "src": "/images/projects/aurora/screenshot16.jpg",
-        "label": "마이페이지"
-      }
-    ]
+    image: '',
+    media: [],
+    tier: 'main',
   },
-  
+
   {
     slug: "trust-edge",
     title: "Trust Edge",
@@ -194,7 +269,8 @@ export const projects: Project[] = [
         src: "/videos/projects/trust-edge/trust-edge-5.mp4",
         label: "실행 파일 URL 검사"
       }
-    ]
+    ],
+    tier: 'more',
   },
 
   {
@@ -248,10 +324,76 @@ export const projects: Project[] = [
         src: "/videos/projects/fight-cam/fight-cam.mp4",
         label: "수동 트래킹 시연"
       }
-    ]
+    ],
+    tier: 'more',
+  },
+
+  {
+    "slug": "aurora",
+    "title": "Aurora",
+    "short": "무작위 유저와 음성 대화를 연결하는 모바일 앱",
+    "category": "개인 프로젝트",
+    "role": "모바일 앱 MVP 개발",
+    "tech": [
+      "Flutter",
+      "Spring Boot",
+      "MySQL"
+    ],
+    "overview": "상대 조건을 선택하고 통화 대기, 통화, 후기, 재통화로 이어지는 사용자 경험을 설계한 앱입니다. 서비스의 전체 모바일 화면 흐름을 구현했습니다.",
+    "contributions": [
+      "조건·모드 선택 화면 및 통화 대기 UI",
+      "통화 화면, 후기 및 재통화 사용자 흐름",
+      "서비스 화면 구성 및 상태 전환 프로토타이핑"
+    ],
+    "architecture": [
+      "Flutter",
+      "Spring Boot",
+      "MySQL"
+    ],
+    "architectureNote": "수정 예정.",
+    "issueTitle": "기술적 문제 해결 기록",
+    "issue": "실시간 통화 상태 관리나 네트워크 예외 처리의 실제 구현 내용을 확인한 뒤 기록할 예정입니다.",
+    "issueFoot": "수정 예정.",
+    "image": "/images/projects/aurora/thumbnail.jpg",
+    "media": [
+      {
+        "type": "image",
+        "src": "/images/projects/aurora/screenshot2.jpg",
+        "label": "홈"
+      },
+      {
+        "type": "image",
+        "src": "/images/projects/aurora/screenshot6.jpg",
+        "label": "통화 대기"
+      },
+      {
+        "type": "image",
+        "src": "/images/projects/aurora/screenshot8.jpg",
+        "label": "통화 화면"
+      },
+      {
+        "type": "image",
+        "src": "/images/projects/aurora/screenshot11.jpg",
+        "label": "후기 화면"
+      },
+      {
+        "type": "image",
+        "src": "/images/projects/aurora/screenshot16.jpg",
+        "label": "마이페이지"
+      }
+    ],
+    "tier": 'more',
   },
 ];
 
 export function findProject(slug: string): Project | undefined {
   return projects.find(project => project.slug === slug);
+}
+
+export const mainProjects = projects.filter(p => (p.tier ?? 'main') === 'main');
+export const moreProjects = projects.filter(p => p.tier === 'more');
+
+/** 카드·상세 배경색 클래스 */
+export function visualTone(slug: string): string {
+  return ({ 'issue-llm-eval': 'eval', 'insurance-rag': 'rag', 'pawn-shop': 'ledger', 'trust-edge': 'trust', 'fight-cam': 'fight', aurora: 'aurora' } as Record<string, string>)[slug] ?? '';
 }
