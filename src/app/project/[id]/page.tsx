@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ProjectVisual } from '@/components/ProjectVisual';
 import { MediaGallery } from '@/components/MediaGallery';
-import { findProject, projects } from '@/lib/projects';
+import { findProject, projects, visualTone } from '@/lib/projects';
 
 const legacyIds: Record<string, string> = { '1':'nongjangs', '2':'aurora', '3':'trust-edge', '4':'fight-cam' };
 type Props = { params: Promise<{id:string}> };
@@ -22,9 +22,12 @@ export default async function ProjectPage({params}: Props) {
     <Link className="back-link" href="/#projects"><span aria-hidden="true">←</span> 모든 프로젝트</Link>
     <header className="detail-header"><p className="detail-eyebrow">{project.category}</p><h1>{project.title}</h1><p>{project.short}</p>
       <div className="detail-meta"><div className="detail-meta-item"><span className="detail-meta-label">담당</span><span className="detail-meta-value">{project.role}</span></div>
-      <div className="detail-meta-item"><span className="detail-meta-label">기술</span><span className="detail-meta-value">{project.tech.join(' · ')}</span></div></div>
+      <div className="detail-meta-item"><span className="detail-meta-label">기술</span><span className="detail-meta-value">{project.tech.join(' · ')}</span></div>
+      {project.period && <div className="detail-meta-item"><span className="detail-meta-label">기간</span><span className="detail-meta-value">{project.period}</span></div>}
+      {project.repo && <div className="detail-meta-item"><span className="detail-meta-label">코드</span><a className="detail-meta-value detail-repo" href={project.repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>}</div>
+      {project.metrics && <dl className="detail-metrics">{project.metrics.map(m=><div key={m.label}><dt>{m.value}</dt><dd>{m.label}</dd></div>)}</dl>}
     </header>
-    <div className={`detail-preview ${id === 'nongjangs' ? '' : id === 'trust-edge' ? 'trust' : id === 'fight-cam' ? 'fight' : 'aurora'}`}>
+    <div className={`detail-preview ${visualTone(id)}`}>
       <ProjectVisual slug={id}/>
     </div>
     <div className="detail-sections">
@@ -32,7 +35,13 @@ export default async function ProjectPage({params}: Props) {
       <section className="detail-section"><h2>담당한 일</h2><ul className="contributions">{project.contributions.map(x=><li key={x}>{x}</li>)}</ul></section>
       <section className="detail-section"><h2>기술과 구조</h2><div><div className="architecture">{project.architecture.map((t,i)=><span className="arch-group" key={t}>{i>0 && <span className="arch-arrow" aria-hidden="true">→</span>}<span className="arch-node">{t}</span></span>)}</div><p className="small-note">{project.architectureNote}</p></div></section>
       <section className="detail-section"><h2>문제 해결</h2><div><h3 className="issue-title">{project.issueTitle}</h3><p>{project.issue}</p><p className="small-note">{project.issueFoot}</p></div></section>
-      <section className="detail-section"><h2>화면과 시연</h2><MediaGallery media={project.media}/></section>
+      {project.decisions && <section className="detail-section"><h2>기술 선정과 기각</h2><div className="decisions">{project.decisions.map(d=><div className="decision" key={d.topic}>
+        <h3>{d.topic}</h3>
+        <p className="decision-pick"><span className="tag-chosen">채택</span>{d.chosen}</p>
+        {d.rejected !== '—' && <p className="decision-pick"><span className="tag-rejected">기각</span>{d.rejected}</p>}
+        <p className="decision-reason">{d.reason}</p>
+      </div>)}</div></section>}
+      {project.media.length > 0 && <section className="detail-section"><h2>화면과 시연</h2><MediaGallery media={project.media}/></section>}
     </div>
     <div className="detail-ending"><Link href="/#projects">다른 프로젝트 보기 →</Link></div>
   </div>;

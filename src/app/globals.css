@@ -467,3 +467,117 @@ nav .nav-github span { font-size:15px; padding-left:3px; }
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ===== AI·FDE 개편 (2026-12) ===== */
+
+/* 핵심 역량 */
+.strengths { padding:0 0 110px; }
+.strength-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.strength-card { background:var(--surface); border-radius:22px; padding:32px 30px 30px; display:flex; flex-direction:column; }
+.strength-no { font-size:13px; font-weight:650; color:var(--blue); letter-spacing:.04em; }
+.strength-card h3 { font-size:23px; letter-spacing:-.055em; margin:16px 0 12px; }
+.strength-card p { margin:0; color:#5b5f65; font-size:15px; line-height:1.75; word-break:keep-all; }
+.strength-card small { margin-top:auto; padding-top:20px; color:#8b8f95; font-size:12px; line-height:1.6; word-break:keep-all; }
+
+/* 대표 프로젝트 지표 */
+.case-metrics { display:grid; grid-template-columns:repeat(3,auto); gap:18px 26px; margin:26px 0 0; }
+.case-metrics div { margin:0; }
+.case-metrics dt { font-size:22px; font-weight:740; letter-spacing:-.05em; }
+.case-metrics dd { margin:4px 0 0; font-size:11px; color:#787d82; line-height:1.4; max-width:120px; word-break:keep-all; }
+
+/* 카드·상세 배경 톤 */
+.featured-image.eval, .card-visual.eval, .detail-preview.eval { background:linear-gradient(145deg,#e6ecf6,#d8e2f1); }
+.card-visual.rag, .detail-preview.rag { background:linear-gradient(140deg,#f6efe2,#eee2cb); }
+.card-visual.ledger, .detail-preview.ledger { background:linear-gradient(140deg,#eceff1,#dfe4e8); }
+.case-featured:has(.featured-image.eval) { background:#eef1f6; }
+
+/* 평가표 일러스트 */
+.eval-window { width:86%; max-width:520px; background:#fff; border-radius:16px; padding:22px 22px 18px; box-shadow:0 20px 48px rgba(32,56,96,.14); border:1px solid rgba(40,60,100,.08); transform:translateY(8px) rotate(-1.5deg); font-size:12px; color:#3c4656; }
+.eval-head, .eval-row { display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:10px; align-items:center; }
+.eval-head { color:#8a93a2; font-size:11px; padding-bottom:10px; border-bottom:1px solid #eef0f4; }
+.eval-row { padding:11px 0; border-bottom:1px solid #f3f4f7; }
+.eval-row > span:first-child { font-weight:600; letter-spacing:-.03em; }
+.eval-row > span:not(:first-child) { position:relative; height:16px; background:#f1f3f7; border-radius:5px; overflow:hidden; display:flex; align-items:center; }
+.eval-row i { display:block; height:100%; border-radius:5px; }
+.eval-row i.base { background:#9fb6da; }
+.eval-row small { position:absolute; left:6px; font-size:10px; font-weight:650; color:#24395c; }
+.eval-row.pending i { width:100%; background:repeating-linear-gradient(-45deg,#eceff4 0 6px,#f6f7fa 6px 12px); }
+.eval-row.pending > span:first-child { color:#8a93a2; font-weight:500; }
+.eval-foot { padding-top:12px; color:#7d8796; font-size:11px; }
+
+/* RAG 일러스트 */
+.rag-window { width:84%; max-width:460px; background:#fffdf8; border-radius:16px; padding:18px; box-shadow:0 18px 40px rgba(110,80,30,.13); border:1px solid rgba(120,90,40,.1); transform:translateY(18px) rotate(2deg); color:#4a3f2c; font-size:12px; }
+.rag-query { background:#f5ecdb; border-radius:9px; padding:10px 12px; font-weight:650; letter-spacing:-.03em; }
+.rag-flow { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+.rag-flow span, .rag-flow b { font-size:10px; padding:5px 8px; border-radius:20px; border:1px solid #e6d8bd; font-weight:600; }
+.rag-flow b { background:#c9a463; color:#fff; border-color:#c9a463; }
+.rag-results { margin:0; padding:0 0 0 18px; display:grid; gap:7px; }
+.rag-results li { font-size:11px; color:#6b604c; line-height:1.4; }
+.rag-results em { font-style:normal; font-weight:700; color:#8a6a2f; margin-right:5px; }
+
+/* 전당포 장부 일러스트 */
+.ledger-window { width:80%; max-width:420px; background:#fff; border-radius:14px; padding:18px; box-shadow:0 16px 36px rgba(40,50,60,.14); transform:translateY(18px) rotate(-2deg); font-size:12px; color:#3b434b; }
+.ledger-title { font-weight:700; margin-bottom:10px; letter-spacing:-.03em; }
+.ledger-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #e4e7ea; }
+.ledger-row.void span, .ledger-row.void b { color:#a0a6ad; text-decoration:line-through; }
+.ledger-row.void b { text-decoration:none; font-weight:500; font-size:11px; }
+.ledger-test { margin-top:12px; color:#2e8a5a; font-weight:650; font-size:11px; }
+
+/* 그 밖의 프로젝트 */
+.more-heading { font-size:20px; letter-spacing:-.05em; margin:64px 0 0; color:var(--muted); font-weight:650; }
+.case-grid-more { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.case-grid-more .case-card { min-height:420px; }
+.case-grid-more .card-visual { height:190px; }
+
+/* 배운 과정 */
+.learning { padding:0 0 115px; }
+.timeline { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.timeline > li { display:grid; grid-template-columns:200px 1fr; gap:20px; padding:30px 0; border-bottom:1px solid var(--line); }
+.timeline-period { font-size:13px; color:var(--muted); padding-top:4px; }
+.timeline h3 { margin:0 0 10px; font-size:20px; letter-spacing:-.05em; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.timeline h3 em { font-style:normal; font-size:11px; font-weight:650; color:var(--blue); border:1px solid currentColor; border-radius:20px; padding:3px 9px; letter-spacing:0; }
+.timeline ul { margin:0; padding:0; list-style:none; display:grid; gap:7px; }
+.timeline ul li { font-size:14px; color:#5b5f65; line-height:1.65; word-break:keep-all; }
+.learning-note { margin:22px 0 0; color:var(--muted); font-size:14px; line-height:1.7; }
+
+/* 상세: 지표·기술 선정과 기각 */
+.detail-repo { color:var(--blue) !important; }
+.detail-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:36px 0 0; }
+.detail-metrics div { background:var(--surface); border-radius:16px; padding:20px; margin:0; }
+.detail-metrics dt { font-size:26px; font-weight:740; letter-spacing:-.05em; }
+.detail-metrics dd { margin:6px 0 0; font-size:12px; color:var(--muted); line-height:1.5; word-break:keep-all; }
+.decisions { display:grid; gap:14px; }
+.decision { border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
+.decision h3 { margin:0 0 12px; font-size:16px; letter-spacing:-.04em; }
+.decision-pick { display:flex; gap:10px; align-items:baseline; margin:0 0 6px !important; font-size:15px !important; }
+.tag-chosen, .tag-rejected { flex-shrink:0; font-size:11px; font-weight:700; border-radius:6px; padding:3px 7px; }
+.tag-chosen { background:#e3f1e8; color:#1f7a49; }
+.tag-rejected { background:#f6e5e5; color:#a33b3b; }
+.decision-reason { margin-top:10px !important; font-size:14px !important; color:#7a7e84 !important; }
+
+@media(max-width:950px){
+ .strength-grid { grid-template-columns:1fr; }
+ .case-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .detail-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:630px){
+ .strengths, .learning { padding-bottom:80px; }
+ .case-metrics { display:none; }
+ .case-grid-more { grid-template-columns:1fr; }
+ .timeline > li { grid-template-columns:1fr; gap:8px; }
+ .eval-window { width:92%; padding:14px; font-size:10px; }
+ .detail-metrics dt { font-size:21px; }
+}
+
+/* 다크 모드 */
+:root[data-theme="dark"] .strength-card p, :root[data-theme="dark"] .timeline ul li { color:#c4c7ce; }
+:root[data-theme="dark"] .case-featured:has(.featured-image.eval) { background:#1e2430; }
+:root[data-theme="dark"] .featured-image.eval, :root[data-theme="dark"] .card-visual.eval, :root[data-theme="dark"] .detail-preview.eval { background:linear-gradient(145deg,#1f2838,#26324a); }
+:root[data-theme="dark"] .card-visual.rag, :root[data-theme="dark"] .detail-preview.rag { background:linear-gradient(140deg,#2f2a20,#3a3224); }
+:root[data-theme="dark"] .card-visual.ledger, :root[data-theme="dark"] .detail-preview.ledger { background:linear-gradient(140deg,#23272c,#2c3238); }
+:root[data-theme="dark"] .case-metrics dd { color:#a8adb5; }
+:root[data-theme="dark"] .tag-chosen { background:#1e3a2a; color:#8fd6ac; }
+:root[data-theme="dark"] .tag-rejected { background:#3e2222; color:#f0a3a3; }
+:root[data-theme="dark"] .decision-reason { color:#9ea3ab !important; }
+@media(min-width:631px) and (max-width:950px){ .case-grid-more { grid-template-columns:repeat(2,minmax(0,1fr)); } }
