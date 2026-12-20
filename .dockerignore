@@ -1,0 +1,39 @@
+# VCS, IDE and local tool settings
+**/.git
+.idea/
+.vscode/
+.claude/
+.vercel/
+
+# Secrets: environment files, keys, certificates, credentials
+**/.env
+**/.env.*
+!**/.env.example
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.crt
+**/secrets/
+**/credentials*.json
+**/service-account*.json
+
+# Databases, dumps, data and uploads
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.dump
+**/*.sql.gz
+/data/
+/uploads/
+
+# Dependencies, build outputs, logs
+**/node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+next-env.d.ts
+**/*.tsbuildinfo
+**/*.log
